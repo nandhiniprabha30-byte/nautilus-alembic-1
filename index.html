@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Nautilus Alembic — Abyssal Trench Platformer</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="app-shell">
+        <!-- Top Heads-Up Display -->
+        <header id="hud" aria-label="Game Heads-Up Display">
+            <div class="hud-top-row">
+                <div class="hud-brand">
+                    <span class="brand-icon">⚗️</span>
+                    <div>
+                        <h1>NAUTILUS ALEMBIC</h1>
+                        <div id="hud-level-label" class="level-badge">LEVEL 1 · INTRODUCTION TO ALEMBIC</div>
+                    </div>
+                </div>
+
+                <div id="hud-objective" class="objective-banner">
+                    <span class="obj-tag">OBJECTIVE</span>
+                    <span id="objective-text">Press SPACE to activate condensation and guide vapor through the alembic!</span>
+                </div>
+
+                <div class="hud-actions">
+                    <button id="btn-sound" class="hud-btn" title="Toggle Audio" aria-label="Toggle Sound">🔊</button>
+                    <button id="btn-pause" class="hud-btn" title="Pause (ESC)">⏸ Pause</button>
+                    <button id="btn-restart" class="hud-btn danger" title="Restart Level (R)">↻ Restart</button>
+                </div>
+            </div>
+
+            <div class="hud-gauges-row">
+                <!-- Temperature Gauge -->
+                <div id="card-temp" class="gauge-card status-safe">
+                    <div class="gauge-header">
+                        <span>🌡️ Chamber Temp</span>
+                        <strong id="hud-temp-val">48°C</strong>
+                    </div>
+                    <div class="gauge-track">
+                        <div class="optimal-band" title="Optimal Condensation Range (38°C - 66°C)"></div>
+                        <div id="hud-temp-bar" class="gauge-fill" style="width: 48%"></div>
+                    </div>
+                    <div class="gauge-sub"><span id="hud-temp-range">Opt: 38–66°C</span> · <span id="hud-temp-state">OPTIMAL</span></div>
+                </div>
+
+                <!-- Central Pressure Gauge -->
+                <div id="card-pressure" class="gauge-card status-safe">
+                    <div class="gauge-header">
+                        <span>⚙️ Central Pressure</span>
+                        <strong id="hud-pressure-val">28%</strong>
+                    </div>
+                    <div class="gauge-track">
+                        <div class="redline-marker" title="Critical Redline (100%)"></div>
+                        <div id="hud-pressure-bar" class="gauge-fill" style="width: 28%"></div>
+                    </div>
+                    <div class="gauge-sub">Redline: 100% · <span id="hud-pressure-state">STABLE</span></div>
+                </div>
+
+                <!-- Flask Overheating Indicator -->
+                <div id="card-flask" class="gauge-card status-safe">
+                    <div class="gauge-header">
+                        <span>🧪 Flask Thermal</span>
+                        <strong id="hud-flask-val">35°C</strong>
+                    </div>
+                    <div class="gauge-track">
+                        <div id="hud-flask-bar" class="gauge-fill" style="width: 35%"></div>
+                    </div>
+                    <div class="gauge-sub">Status: <span id="hud-flask-state" class="badge-inline">SAFE</span></div>
+                </div>
+
+                <!-- Condensation Progress -->
+                <div id="card-condense" class="gauge-card status-info">
+                    <div class="gauge-header">
+                        <span>💨 Condensation</span>
+                        <strong id="hud-condense-val">0%</strong>
+                    </div>
+                    <div class="gauge-track">
+                        <div id="hud-condense-bar" class="gauge-fill cyan" style="width: 0%"></div>
+                    </div>
+                    <div class="gauge-sub">State: <span id="hud-condense-state">STANDBY</span></div>
+                </div>
+
+                <!-- Elixir Purity -->
+                <div id="card-purity" class="gauge-card status-safe">
+                    <div class="gauge-header">
+                        <span>✨ Elixir Purity</span>
+                        <strong id="hud-purity-val">0%</strong>
+                    </div>
+                    <div class="gauge-track">
+                        <div id="hud-purity-bar" class="gauge-fill gold" style="width: 0%"></div>
+                    </div>
+                    <div class="gauge-sub">Target: Isolate at Flask · <span id="hud-purity-state">COLLECTING</span></div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Game Canvas Area -->
+        <main id="stage-wrapper">
+            <canvas id="game-canvas" width="1100" height="620" aria-label="Nautilus Alembic 2D Game Canvas"></canvas>
+
+            <!-- Screen-space Overlays (Menu, Pause, Level Complete, Game Over, Victory) -->
+            <div id="overlay-menu" class="overlay active">
+                <div class="overlay-card menu-card">
+                    <div class="menu-eyebrow">ABYSSAL LABORATORY PLATFORMER</div>
+                    <h2>NAUTILUS ALEMBIC</h2>
+                    <p class="menu-desc">
+                        Pilot your deep-sea diving suit inside a mysterious abyssal trench.
+                        Process hydrothermal vapor fractions through the two-node alembic, regulate chamber
+                        temperature, stabilize central pressure, and isolate pure elixir.
+                    </p>
+
+                    <div class="controls-grid">
+                        <div class="control-item"><div class="key-row"><kbd>←</kbd><kbd>→</kbd> / <kbd>A</kbd><kbd>D</kbd></div><span>Move Diver</span></div>
+                        <div class="control-item"><div class="key-row"><kbd>W</kbd> or <kbd>Jump</kbd></div><span>Jump / Climb Vents</span></div>
+                        <div class="control-item"><div class="key-row"><kbd>↑</kbd><kbd>↓</kbd></div><span>Regulate Temperature</span></div>
+                        <div class="control-item"><div class="key-row"><kbd>SPACE</kbd></div><span>Activate Condensation</span></div>
+                        <div class="control-item"><div class="key-row"><kbd>E</kbd></div><span>Interact / Vent / Isolate</span></div>
+                        <div class="control-item"><div class="key-row"><kbd>R</kbd> / <kbd>ESC</kbd></div><span>Restart / Pause</span></div>
+                    </div>
+
+                    <div class="menu-buttons">
+                        <button id="btn-start-l1" class="primary-btn">▶ Start Level 1: Introduction to Alembic</button>
+                        <button id="btn-start-l2" class="secondary-btn">⚡ Play Level 2: High-Pressure Finale</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="overlay-pause" class="overlay">
+                <div class="overlay-card compact-card">
+                    <h2>SYSTEM PAUSED</h2>
+                    <p>Chamber-ballast simulation suspended.</p>
+                    <div class="menu-buttons vertical">
+                        <button id="btn-resume" class="primary-btn">▶ Resume Mission (ESC)</button>
+                        <button id="btn-pause-restart" class="secondary-btn">↻ Restart Current Level (R)</button>
+                        <button id="btn-pause-menu" class="ghost-btn">🏠 Main Menu</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="overlay-level-complete" class="overlay">
+                <div class="overlay-card compact-card success-card">
+                    <div class="menu-eyebrow">LEVEL 1 COMPLETE</div>
+                    <h2>PURE ELIXIR ISOLATED!</h2>
+                    <p id="l1-summary">Alembic condensation successful. Ready for deeper trench pressures.</p>
+                    <div class="stats-pill-row">
+                        <div class="stat-pill">Purity: <strong id="l1-purity-stat">98%</strong></div>
+                        <div class="stat-pill">Time: <strong id="l1-time-stat">00:35</strong></div>
+                    </div>
+                    <div class="menu-buttons vertical">
+                        <button id="btn-next-level" class="primary-btn">Dive to Level 2: High-Pressure Finale →</button>
+                        <button id="btn-l1-replay" class="secondary-btn">↻ Replay Level 1</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="overlay-victory" class="overlay">
+                <div class="overlay-card compact-card success-card">
+                    <div class="menu-eyebrow">MISSION ACCOMPLISHED</div>
+                    <h2>ABYSSAL VICTORY!</h2>
+                    <p>You mastered the Nautilus Alembic across both trench depths and isolated the pure abyssal elixir!</p>
+                    <div class="stats-pill-row">
+                        <div class="stat-pill">Final Purity: <strong id="victory-purity-stat">96%</strong></div>
+                        <div class="stat-pill">Level 2 Time: <strong id="victory-time-stat">00:48</strong></div>
+                    </div>
+                    <div class="menu-buttons vertical">
+                        <button id="btn-play-again" class="primary-btn">▶ Play Again from Level 1</button>
+                        <button id="btn-victory-menu" class="secondary-btn">🏠 Main Menu</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="overlay-gameover" class="overlay">
+                <div class="overlay-card compact-card danger-card">
+                    <div class="menu-eyebrow">CONTAINMENT FAILURE</div>
+                    <h2>GAME OVER</h2>
+                    <p id="gameover-reason" class="failure-reason">The alembic flask overheated!</p>
+                    <div class="menu-buttons vertical">
+                        <button id="btn-retry-level" class="primary-btn danger-action">↻ Restart Level (R)</button>
+                        <button id="btn-gameover-menu" class="secondary-btn">🏠 Main Menu</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Interactive Mouse & Touch Controls Deck -->
+        <footer id="controls-deck" aria-label="On-screen Game Controls">
+            <div class="ctrl-group">
+                <button id="ctrl-left" class="ctrl-btn" type="button">◀ Left</button>
+                <button id="ctrl-right" class="ctrl-btn" type="button">Right ▶</button>
+                <button id="ctrl-jump" class="ctrl-btn accent" type="button">▲ Jump (W)</button>
+            </div>
+            <div class="ctrl-group">
+                <button id="ctrl-temp-down" class="ctrl-btn cool" type="button">❄️ Temp − (↓)</button>
+                <button id="ctrl-temp-up" class="ctrl-btn warm" type="button">🔥 Temp + (↑)</button>
+            </div>
+            <div class="ctrl-group">
+                <button id="ctrl-condense" class="ctrl-btn condense" type="button">💨 Condense (Space)</button>
+                <button id="ctrl-interact" class="ctrl-btn interact" type="button">⚙️ Interact / Vent / Isolate (E)</button>
+            </div>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
