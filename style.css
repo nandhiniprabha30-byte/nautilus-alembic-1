@@ -207,6 +207,7 @@ html, body {
     border-right: 1.5px dashed rgba(46, 204, 113, 0.9);
     z-index: 2;
     pointer-events: none;
+    transition: left 0.25s ease, width 0.25s ease;
 }
 
 .redline-marker {

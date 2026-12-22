@@ -19,6 +19,7 @@
     const hudTempVal = document.getElementById("hud-temp-val");
     const hudTempBar = document.getElementById("hud-temp-bar");
     const hudTempRange = document.getElementById("hud-temp-range");
+    const hudOptimalBand = document.getElementById("hud-optimal-band");
     const hudTempState = document.getElementById("hud-temp-state");
 
     const cardPressure = document.getElementById("card-pressure");
@@ -941,6 +942,13 @@
         hudTempBar.style.width = `${Math.min(100, Math.max(0, state.temperature))}%`;
         if (hudTempRange) {
             hudTempRange.textContent = `Opt: ${cfg.optTempMin}–${cfg.optTempMax}°C`;
+        }
+        if (hudOptimalBand) {
+            const bandLeft = Math.max(0, Math.min(100, cfg.optTempMin));
+            const bandRight = Math.max(bandLeft, Math.min(100, cfg.optTempMax));
+            hudOptimalBand.style.left = `${bandLeft}%`;
+            hudOptimalBand.style.width = `${bandRight - bandLeft}%`;
+            hudOptimalBand.title = `Optimal Condensation Range (${cfg.optTempMin}°C - ${cfg.optTempMax}°C)`;
         }
 
         if (temp >= 84) {
