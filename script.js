@@ -323,12 +323,9 @@
         input.tempDown = false;
     }
 
-    function loadLevel(levelNum) {
+    function resetSimulationState(levelNum) {
         const cfg = LEVEL_CONFIG[levelNum] || LEVEL_CONFIG[1];
-        clearInputs();
-        btnPause.textContent = "⏸ Pause";
         state.currentLevel = levelNum;
-        state.gameState = "playing";
         state.elapsedTime = 0;
 
         state.player.x = 110;
@@ -361,9 +358,17 @@
         state.particles = [];
         state.floatingAlerts = [];
         state.screenShake = 0;
+        state.warnBeepCooldown = 0;
         state.nearStation = null;
 
         hudLevelLabel.textContent = cfg.title;
+    }
+
+    function loadLevel(levelNum) {
+        clearInputs();
+        btnPause.textContent = "⏸ Pause";
+        state.gameState = "playing";
+        resetSimulationState(levelNum);
         hideAllOverlays();
         updateHUD();
     }
@@ -372,8 +377,8 @@
         clearInputs();
         btnPause.textContent = "⏸ Pause";
         initAmbientBubbles();
-        state.currentLevel = 1;
         state.gameState = "menu";
+        resetSimulationState(1);
         showOverlay(overlayMenu);
         updateHUD();
     }
