@@ -654,6 +654,17 @@
             }
         }
 
+        // Vertical boundary restrictions
+        if (p.y < 10) {
+            p.y = 10;
+            if (p.vy < 0) p.vy = 0;
+        }
+        if (p.y + p.height > FLOOR_Y) {
+            p.y = FLOOR_Y - p.height;
+            p.vy = 0;
+            p.onGround = true;
+        }
+
         // Identify nearest interactive station for prompt badge
         const cx = p.x + p.width / 2;
         const cy = p.y + p.height / 2;
