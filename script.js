@@ -1122,6 +1122,70 @@
             ctx.fill();
         }
 
+        // Bioluminescent abyssal kelp & trench flora
+        const floraPositions = [58, 92, 235, 310, 705, 745, 940, 1020];
+        ctx.save();
+        for (let i = 0; i < floraPositions.length; i++) {
+            const fx = floraPositions[i];
+            const height = 42 + (i % 3) * 18;
+            const sway = Math.sin(now * 1.4 + i * 1.1) * 8;
+            ctx.strokeStyle = i % 2 === 0 ? "rgba(38, 178, 168, 0.55)" : "rgba(56, 145, 196, 0.5)";
+            ctx.lineWidth = 3;
+            ctx.lineCap = "round";
+            ctx.beginPath();
+            ctx.moveTo(fx, FLOOR_Y);
+            ctx.quadraticCurveTo(fx + sway * 0.6, FLOOR_Y - height * 0.55, fx + sway, FLOOR_Y - height);
+            ctx.stroke();
+
+            // Bioluminescent tip bulb
+            const tipX = fx + sway;
+            const tipY = FLOOR_Y - height;
+            const pulse = 0.55 + 0.35 * Math.sin(now * 2.5 + i);
+            ctx.fillStyle = i % 2 === 0
+                ? `rgba(85, 255, 225, ${pulse.toFixed(2)})`
+                : `rgba(110, 215, 255, ${pulse.toFixed(2)})`;
+            ctx.beginPath();
+            ctx.arc(tipX, tipY, 3.2, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        ctx.restore();
+
+        // Chamber-ballast tanks anchored to trench walls
+        const ballastTanks = [
+            { x: 24, y: 310, w: 34, h: 96 },
+            { x: W - 58, y: 295, w: 34, h: 110 }
+        ];
+        ctx.save();
+        for (const tank of ballastTanks) {
+            ctx.fillStyle = "rgba(18, 42, 62, 0.72)";
+            ctx.strokeStyle = "rgba(85, 214, 190, 0.35)";
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.roundRect(tank.x, tank.y, tank.w, tank.h, 10);
+            ctx.fill();
+            ctx.stroke();
+
+            // Ballast pressure porthole
+            ctx.fillStyle = "rgba(62, 242, 255, 0.25)";
+            ctx.beginPath();
+            ctx.arc(tank.x + tank.w / 2, tank.y + 24, 7, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        ctx.restore();
+
+        // Drifting bioluminescent spores
+        ctx.save();
+        for (let i = 0; i < 14; i++) {
+            const sx = ((i * 83 + now * (8 + (i % 4) * 3)) % (W - 40)) + 20;
+            const sy = 70 + ((i * 47 + Math.sin(now * 0.9 + i) * 18) % (FLOOR_Y - 120));
+            const alpha = 0.22 + 0.22 * Math.sin(now * 2 + i * 1.7);
+            ctx.fillStyle = `rgba(95, 245, 225, ${alpha.toFixed(2)})`;
+            ctx.beginPath();
+            ctx.arc(sx, sy, 1.8, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        ctx.restore();
+
         // Depth watermark
         ctx.fillStyle = "rgba(138, 180, 196, 0.22)";
         ctx.font = "700 13px 'Segoe UI', sans-serif";
