@@ -1766,11 +1766,10 @@
     // =========================================================================
 
     let lastTime = 0;
-    function gameLoop(timestamp) {
-        if (!lastTime) lastTime = timestamp;
-        const dt = Math.min(0.05, (timestamp - lastTime) / 1000);
-        lastTime = timestamp;
-
+    /**
+     * Advance all active simulation subsystems by dt seconds.
+     */
+    function updateGame(dt) {
         if (state.gameState === "playing") {
             state.elapsedTime += dt;
             updatePlayer(dt);
@@ -1785,7 +1784,14 @@
             // Keep gentle ambient bubbles alive in menus/overlays
             updateVisualEffects(dt * 0.6);
         }
+    }
 
+    function gameLoop(timestamp) {
+        if (!lastTime) lastTime = timestamp;
+        const dt = Math.min(0.05, (timestamp - lastTime) / 1000);
+        lastTime = timestamp;
+
+        updateGame(dt);
         renderScene(timestamp / 1000);
         requestAnimationFrame(gameLoop);
     }
